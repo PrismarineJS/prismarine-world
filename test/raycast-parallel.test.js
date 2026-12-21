@@ -58,6 +58,32 @@ describe('ray intersection parallel to a box face', () => {
     }
   })
 
+  it('ignores shapes behind the ray origin and hits forward shapes', () => {
+    const boxes = [[0, 0, 0, 1, 0.5, 0.25], [0, 0, 0.75, 1, 0.5, 1]]
+    const ray = new RaycastIterator(new Vec3(0.5, 0.25, 0.5), new Vec3(0, 0, 1), 5)
+    for (const shapes of [boxes, [...boxes].reverse()]) {
+      const hit = ray.intersect(shapes, new Vec3(0, 0, 0))
+      assert.deepStrictEqual(hit.pos, new Vec3(0.5, 0.25, 0.75))
+      assert.strictEqual(hit.face, BlockFace.NORTH)
+    }
+
+    const upwardFromAboveSlab = new RaycastIterator(new Vec3(0.5, 0.75, 0.5), new Vec3(0, 1, 0), 5)
+    assert.strictEqual(upwardFromAboveSlab.intersect([[0, 0, 0, 1, 0.5, 1]], new Vec3(0, 0, 0)), null)
+
+    const leavingSlabTop = new RaycastIterator(new Vec3(0.5, 0.5, 0.5), new Vec3(0, 1, 0), 5)
+    assert.strictEqual(leavingSlabTop.intersect([[0, 0, 0, 1, 0.5, 1]], new Vec3(0, 0, 0)), null)
+  })
+
+  it('ignores shapes beyond maxDistance and clamps origins strictly inside a shape', () => {
+    const shortRay = new RaycastIterator(new Vec3(0.5, 0.9, 0.5), new Vec3(0, -1, 0), 0.25)
+    assert.strictEqual(shortRay.intersect([[0, 0, 0, 1, 0.5, 1]], new Vec3(0, 0, 0)), null)
+
+    const insideRay = new RaycastIterator(new Vec3(0.5, 0.5, 0.5), new Vec3(0, 0, 1), 5)
+    const hit = insideRay.intersect(shape, new Vec3(0, 0, 0))
+    assert.deepStrictEqual(hit.pos, new Vec3(0.5, 0.5, 0.5))
+    assert.strictEqual(hit.face, BlockFace.UNKNOWN)
+  })
+
   it('keeps diagonal intersections on a parallel boundary', () => {
     const ray = new RaycastIterator(new Vec3(-1, 1, -2), new Vec3(1, 0, 1), 5)
     const hit = ray.intersect(shape, new Vec3(0, 0, 0))
