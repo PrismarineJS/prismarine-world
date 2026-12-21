@@ -174,9 +174,14 @@ class RaycastIterator {
       }
       if (tzmax < tmax) tmax = tzmax
 
-      if (tmin < t) {
-        t = tmin
-        f = face
+      if (!Number.isFinite(tmin) || tmax < 0 || (tmin < 0 && tmax === 0) || tmin > this.maxDistance) continue
+
+      const hitT = tmin < 0 ? 0 : tmin
+      const hitFace = tmin < 0 ? BlockFace.UNKNOWN : face
+
+      if (hitT < t) {
+        t = hitT
+        f = hitFace
       }
     }
     if (!Number.isFinite(t) || t === Number.MAX_VALUE) return null
