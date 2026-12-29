@@ -215,13 +215,13 @@ class World extends EventEmitter {
     return this.getColumn(chunkX, chunkZ)
   }
 
-  async setBlock (pos, block) {
+  async setBlock (pos, block, emitUpdate = true) {
     const chunk = (await this.getColumnAt(pos))
     const pInChunk = posInChunk(pos)
     const oldBlock = chunk.getBlock(pInChunk)
     chunk.setBlock(pInChunk, block)
     this.saveAt(pos)
-    this._emitBlockUpdate(oldBlock, block, pos)
+    if (emitUpdate) { this._emitBlockUpdate(oldBlock, block, pos) }
   }
 
   async getBlock (pos) {
@@ -254,58 +254,58 @@ class World extends EventEmitter {
     return (await this.getColumnAt(pos)).getBiome(posInChunk(pos))
   }
 
-  async setBlockStateId (pos, stateId) {
+  async setBlockStateId (pos, stateId, emitUpdate = true) {
     const chunk = (await this.getColumnAt(pos))
     const pInChunk = posInChunk(pos)
     const oldBlock = chunk.getBlock(pInChunk)
     chunk.setBlockStateId(pInChunk, stateId)
     this.saveAt(pos)
-    this._emitBlockUpdate(oldBlock, chunk.getBlock(pInChunk), pos)
+    if (emitUpdate) { this._emitBlockUpdate(oldBlock, chunk.getBlock(pInChunk), pos) }
   }
 
-  async setBlockType (pos, blockType) {
+  async setBlockType (pos, blockType, emitUpdate = true) {
     const chunk = (await this.getColumnAt(pos))
     const pInChunk = posInChunk(pos)
     const oldBlock = chunk.getBlock(pInChunk)
     chunk.setBlockType(pInChunk, blockType)
     this.saveAt(pos)
-    this._emitBlockUpdate(oldBlock, chunk.getBlock(pInChunk), pos)
+    if (emitUpdate) { this._emitBlockUpdate(oldBlock, chunk.getBlock(pInChunk), pos) }
   }
 
-  async setBlockData (pos, data) {
+  async setBlockData (pos, data, emitUpdate = true) {
     const chunk = (await this.getColumnAt(pos))
     const pInChunk = posInChunk(pos)
     const oldBlock = chunk.getBlock(pInChunk)
     chunk.setBlockData(pInChunk, data)
     this.saveAt(pos)
-    this._emitBlockUpdate(oldBlock, chunk.getBlock(pInChunk), pos)
+    if (emitUpdate) { this._emitBlockUpdate(oldBlock, chunk.getBlock(pInChunk), pos) }
   }
 
-  async setBlockLight (pos, light) {
+  async setBlockLight (pos, light, emitUpdate = true) {
     const chunk = (await this.getColumnAt(pos))
     const pInChunk = posInChunk(pos)
     const oldBlock = chunk.getBlock(pInChunk)
     chunk.setBlockLight(pInChunk, light)
     this.saveAt(pos)
-    this._emitBlockUpdate(oldBlock, chunk.getBlock(pInChunk), pos)
+    if (emitUpdate) { this._emitBlockUpdate(oldBlock, chunk.getBlock(pInChunk), pos) }
   }
 
-  async setSkyLight (pos, light) {
+  async setSkyLight (pos, light, emitUpdate = true) {
     const chunk = (await this.getColumnAt(pos))
     const pInChunk = posInChunk(pos)
     const oldBlock = chunk.getBlock(pInChunk)
     chunk.setSkyLight(pInChunk, light)
     this.saveAt(pos)
-    this._emitBlockUpdate(oldBlock, chunk.getBlock(pInChunk), pos)
+    if (emitUpdate) { this._emitBlockUpdate(oldBlock, chunk.getBlock(pInChunk), pos) }
   }
 
-  async setBiome (pos, biome) {
+  async setBiome (pos, biome, emitUpdate = true) {
     const chunk = (await this.getColumnAt(pos))
     const pInChunk = posInChunk(pos)
     const oldBlock = chunk.getBlock(pInChunk)
     chunk.setBiome(pInChunk, biome)
     this.saveAt(pos)
-    this._emitBlockUpdate(oldBlock, chunk.getBlock(pInChunk), pos)
+    if (emitUpdate) { this._emitBlockUpdate(oldBlock, chunk.getBlock(pInChunk), pos) }
   }
 }
 
