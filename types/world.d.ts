@@ -102,7 +102,7 @@ export declare class World extends EventEmitter {
 
     public getColumnAt(pos: Vec3): Promise<Chunk>;
 
-    public setBlock(pos: Vec3, block: Block): Promise<void>;
+    public setBlock(pos: Vec3, block: Block, emitUpdate?: boolean): Promise<void>;
 
     public getBlock(pos: Vec3): Promise<Block>;
 
@@ -118,17 +118,17 @@ export declare class World extends EventEmitter {
 
     public getBiome(pos: Vec3): Promise<number>;
 
-    public setBlockStateId(pos: Vec3, stateId: number): Promise<void>;
+    public setBlockStateId(pos: Vec3, stateId: number, emitUpdate?: boolean): Promise<void>;
 
-    public setBlockType(pos: Vec3, blockType: number): Promise<void>;
+    public setBlockType(pos: Vec3, blockType: number, emitUpdate?: boolean): Promise<void>;
 
-    public setBlockData(pos: Vec3, data: number): Promise<void>;
+    public setBlockData(pos: Vec3, data: number, emitUpdate?: boolean): Promise<void>;
 
-    public setBlockLight(pos: Vec3, light: number): Promise<void>;
+    public setBlockLight(pos: Vec3, light: number, emitUpdate?: boolean): Promise<void>;
 
-    public setSkyLight(pos: Vec3, light: number): Promise<void>;
+    public setSkyLight(pos: Vec3, light: number, emitUpdate?: boolean): Promise<void>;
 
-    public setBiome(pos: Vec3, biome: number): Promise<void>;
+    public setBiome(pos: Vec3, biome: number, emitUpdate?: boolean): Promise<void>;
 
 }
 
@@ -199,17 +199,17 @@ export declare class WorldSync extends EventEmitter {
 
     public getBiome(pos: Vec3): number;
 
-    public setBlock(pos: Vec3, block: Block): void;
+    public setBlock(pos: Vec3, block: Block, emitUpdate?: boolean): void;
 
-    public setBlockStateId(pos: Vec3, stateId: number): void;
+    public setBlockStateId(pos: Vec3, stateId: number, emitUpdate?: boolean): void;
 
-    public setBlockType(pos: Vec3, blockType: number): void;
+    public setBlockType(pos: Vec3, blockType: number, emitUpdate?: boolean): void;
 
-    public setBlockData(pos: Vec3, data: number): void;
+    public setBlockData(pos: Vec3, data: number, emitUpdate?: boolean): void;
 
-    public setBlockLight(pos: Vec3, light: number): void;
+    public setBlockLight(pos: Vec3, light: number, emitUpdate?: boolean): void;
 
-    public setSkyLight(pos: Vec3, light: number): void;
+    public setSkyLight(pos: Vec3, light: number, emitUpdate?: boolean): void;
 
-    public setBiome(pos: Vec3, biome: number): void;
+    public setBiome(pos: Vec3, biome: number, emitUpdate?: boolean): void;
 }
