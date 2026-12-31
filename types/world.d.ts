@@ -2,23 +2,26 @@ import type { EventEmitter } from "events";
 import type { Vec3 } from "vec3";
 import type { Block } from "prismarine-block";
 import loaderOfChunk from "prismarine-chunk";
-import type { RaycastResult } from "./iterators";
+import type { BlockFace } from "./iterators";
 
 export type Chunk = InstanceType<ReturnType<typeof loaderOfChunk>>;
 
 export type ChunkGenerator = (chunkX: number, chunkZ: number) => Chunk;
 export type ChunkCoordinates = { chunkX: number, chunkZ: number };
-export type ChunkCoordsAndColumn = { chunkX: number, chunkZ: number, column: Chunk };
+export type ChunkCoordsAndColumn = { chunkX: string, chunkZ: string, column: Chunk };
+export type WorldRaycastBlock = Block & { face: BlockFace, intersect: Vec3 };
 
 export interface StorageProvider {
-    load(chunkX: number, chunkZ: number): Promise<Chunk>;
+    load(chunkX: number, chunkZ: number): Promise<Chunk | null>;
     save(chunkX: number, chunkZ: number, chunk: Chunk): Promise<void>;
 }
 
 export declare class World extends EventEmitter {
 
-    private readonly savingQueue: Map<String, ChunkCoordinates>;
+    private readonly savingQueue: Map<string, ChunkCoordinates>;
+    private readonly unloadQueue: Map<string, ChunkCoordinates>;
     private finishedSaving: Promise<unknown>;
+    private currentlySaving: boolean;
     private readonly columns: { [key: string]: Chunk };
     public readonly chunkGenerator: ChunkGenerator | null | undefined;
     public readonly storageProvider: StorageProvider | null | undefined;
@@ -37,7 +40,7 @@ export declare class World extends EventEmitter {
     );
 
     public initialize(
-        iniFunc: (x: number, y: number, z: number) => Block,
+        iniFunc: (x: number, y: number, z: number) => Block | null,
         length: number,
         width: number,
         height?: number,
@@ -45,7 +48,6 @@ export declare class World extends EventEmitter {
     ): Promise<ChunkCoordinates[]>;
 
     /**
-     * 
      * @param {Vec3} from Position to start raycasting from.
      * @param {Vec3} direction Normalized vector, direction of raycast.
      * @param {number} range Maximum range to raycast.
@@ -55,10 +57,10 @@ export declare class World extends EventEmitter {
         from: Vec3,
         direction: Vec3,
         range: number,
-        matcher?: (block: Block) => boolean,
-    ): Promise<RaycastResult | null>;
+        matcher?: ((block: Block) => boolean) | null,
+    ): Promise<WorldRaycastBlock | null>;
 
-    public getLoadedColumn(chunkX: number, chunkZ: number): Chunk;
+    public getLoadedColumn(chunkX: number, chunkZ: number): Chunk | undefined;
 
     public getColumn(chunkX: number, chunkZ: number): Promise<Chunk>;
 
@@ -84,6 +86,8 @@ export declare class World extends EventEmitter {
 
     public unloadColumn(chunkX: number, chunkZ: number): void;
 
+    public forceUnloadColumn(key: string, chunkX: number, chunkZ: number): void;
+
     public saveNow(): Promise<void>;
 
     public startSaving(): void;
@@ -98,7 +102,7 @@ export declare class World extends EventEmitter {
 
     public getColumns(): ChunkCoordsAndColumn[];
 
-    public getLoadedColumnAt(pos: Vec3): Chunk;
+    public getLoadedColumnAt(pos: Vec3): Chunk | undefined;
 
     public getColumnAt(pos: Vec3): Promise<Chunk>;
 
@@ -141,9 +145,8 @@ export declare class WorldSync extends EventEmitter {
      */
     constructor(world: World);
 
-
     public initialize(
-        iniFunc: (x: number, y: number, z: number) => Block,
+        iniFunc: (x: number, y: number, z: number) => Block | null,
         length: number,
         width: number,
         height?: number,
@@ -151,7 +154,6 @@ export declare class WorldSync extends EventEmitter {
     ): void;
 
     /**
-     * 
      * @param {Vec3} from Position to start raycasting from.
      * @param {Vec3} direction Normalized vector, direction of raycast.
      * @param {number} range Maximum range to raycast.
@@ -161,8 +163,8 @@ export declare class WorldSync extends EventEmitter {
         from: Vec3,
         direction: Vec3,
         range: number,
-        matcher?: (block: Block) => boolean,
-    ): RaycastResult | null;
+        matcher?: ((block: Block) => boolean) | null,
+    ): WorldRaycastBlock | null;
 
     private _emitBlockUpdate(
         oldBlock: Block,
@@ -172,9 +174,9 @@ export declare class WorldSync extends EventEmitter {
 
     public getColumns(): ChunkCoordsAndColumn[];
 
-    public getColumn(chunkX: number, chunkZ: number): Chunk;
+    public getColumn(chunkX: number, chunkZ: number): Chunk | undefined;
 
-    public getColumnAt(pos: Vec3): Chunk;
+    public getColumnAt(pos: Vec3): Chunk | undefined;
 
     public setColumn(
         chunkX: number,

@@ -1,10 +1,17 @@
-import { World } from "./world";
+import * as iteratorsNs from "./iterators";
+import * as worldNs from "./world";
 
-export * as iterators from "./iterators";
+declare namespace loader {
+    export { iteratorsNs as iterators, worldNs as world };
+    export type World = worldNs.World;
+    export type WorldSync = worldNs.WorldSync;
+    export type Chunk = worldNs.Chunk;
+    export type ChunkGenerator = worldNs.ChunkGenerator;
+    export type ChunkCoordinates = worldNs.ChunkCoordinates;
+    export type ChunkCoordsAndColumn = worldNs.ChunkCoordsAndColumn;
+    export type WorldRaycastBlock = worldNs.WorldRaycastBlock;
+    export type StorageProvider = worldNs.StorageProvider;
+}
 
-// Make public the types related to World, but not the classes
-// (since they aren't exported in js)
-import type * as world from "./world";
-export { world };
-
-export default function loader(mcVersion: string): typeof World;
+declare function loader(mcVersion?: string): typeof worldNs.World;
+export = loader;
