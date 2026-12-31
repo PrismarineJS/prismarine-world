@@ -146,4 +146,4 @@ export declare class SpiralIterator2d implements Iterator<Vec3> {
     next(): Vec3 | null;
 }
 
-export declare const ManathanIterator: ManhattanIterator;
+export declare const ManathanIterator: typeof ManhattanIterator;
